@@ -1,0 +1,32 @@
+# Environments
+.env
+.venv
+env/
+venv/
+venv311/
+ENV/
+env.bak/
+venv.bak/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Mac OS
+.DS_Store
+
+# Flask
+instance/
+.webassets-cache
+
+# Pycharm / VSCode
+.idea/
+.vscode/
+
+# Project specific
+uploads/
+*.jpg
+*.jpeg
+*.png
+*.bmp

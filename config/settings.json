@@ -1,0 +1,18 @@
+{
+    "app_name": "Mini Photoshop Pro - Professional Edition",
+    "version": "1.0.0",
+    "appearance_mode": "Dark",
+    "color_theme": "blue",
+    "window": {
+        "default_width": 1280,
+        "default_height": 780,
+        "resizable": true
+    },
+    "history": {
+        "max_undo_steps": 10
+    },
+    "paths": {
+        "cnn_model_default": "models/object_classifier.h5",
+        "default_save_format": ".jpg"
+    }
+}   

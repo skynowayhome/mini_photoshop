@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Mini Photoshop Web - Aplikasi pengolahan citra digital berbasis web dengan fitur lengkap: enhancement, edge detection, segmentation, restoration, histogram analysis, dan AI object recognition.">
+    <title>Mini Photoshop Pro - Web Edition</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Chart.js for Histogram -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Cropper.js for Cropping -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+
+    <!-- App Styles -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <div id="app">
+
+        <!-- ============================================================
+             HEADER / MENU BAR
+             ============================================================ -->
+        <header id="header">
+            <div class="app-logo">
+                <span class="logo-icon">🎨</span>
+                <span class="logo-text">Mini Photoshop</span>
+            </div>
+
+            <!-- FILE Menu -->
+            <div class="menu-group">
+                <button class="menu-btn" id="menu-file-btn">File</button>
+                <div class="menu-dropdown" id="menu-file">
+                    <button class="menu-item" onclick="triggerFileUpload()">
+                        <span class="item-icon">📂</span> Upload Gambar
+                        <span class="item-shortcut">Ctrl+O</span>
+                    </button>
+                    <button class="menu-item" onclick="openSampleModal()">
+                        <span class="item-icon">🖼️</span> Gambar Sampel
+                    </button>
+                    <div class="menu-divider"></div>
+                    <button class="menu-item" onclick="openSaveModal()">
+                        <span class="item-icon">💾</span> Simpan Gambar
+                        <span class="item-shortcut">Ctrl+S</span>
+                    </button>
+                    <div class="menu-divider"></div>
+                    <button class="menu-item" onclick="resetAll()">
+                        <span class="item-icon">🔄</span> Reset ke Asli
+                    </button>
+                </div>
+            </div>
+
+            <!-- EDIT Menu -->
+            <div class="menu-group">
+                <button class="menu-btn" id="menu-edit-btn">Edit</button>
+                <div class="menu-dropdown" id="menu-edit">
+                    <button class="menu-item" onclick="undoAction()">
+                        <span class="item-icon">⏪</span> Undo
+                        <span class="item-shortcut">Ctrl+Z</span>
+                    </button>
+                    <button class="menu-item" onclick="redoAction()">
+                        <span class="item-icon">⏩</span> Redo
+                        <span class="item-shortcut">Ctrl+Y</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ENHANCE Menu -->
+            <div class="menu-group">
+                <button class="menu-btn" id="menu-enhance-btn">Enhance</button>
+                <div class="menu-dropdown" id="menu-enhance">
+                    <button class="menu-item" onclick="applyEffect('equalize')">
+                        <span class="item-icon">⚖️</span> Histogram Equalization
+                    </button>
+                    <button class="menu-item" onclick="applyEffect('sharpen')">
+                        <span class="item-icon">🔪</span> Sharpening
+                    </button>
+                </div>
+            </div>
+
+            <!-- TRANSFORM Menu -->
+            <div class="menu-group">
+                <button class="menu-btn" id="menu-transform-btn">Transform</button>
+                <div class="menu-dropdown" id="menu-transform">
+                    <button class="menu-item" onclick="applyEffect('flip_h')">
+                        <span class="item-icon">↔️</span> Flip Horizontal
+                    </button>
+                    <button class="menu-item" onclick="applyEffect('flip_v')">
+                        <span class="item-icon">↕️</span> Flip Vertical
+                    </button>
+                    <div class="menu-divider"></div>
+                    <button class="menu-item" onclick="openGeometryModal('translate')">
+                        <span class="item-icon">➡️</span> Translate (Geser)
+                    </button>
+                    <button class="menu-item" onclick="openGeometryModal('resize')">
+                        <span class="item-icon">📏</span> Resize (Skala)
+                    </button>
+                    <button class="menu-item" onclick="toggleCropMode()">
+                        <span class="item-icon">✂️</span> Crop (Drag Area)
+                    </button>
+                </div>
+            </div>
+
+            <!-- EDGE Menu -->
+            <div class="menu-group">
+                <button class="menu-btn" id="menu-edge-btn">Edge</button>
+                <div class="menu-dropdown" id="menu-edge">
+                    <button class="menu-item" onclick="applyEffect('canny')">
+                        <span class="item-icon">⚡</span> Canny Edge
+                    </button>
+                    <button class="menu-item" onclick="applyEffect('sobel')">
+                        <span class="item-icon">📐</span> Sobel Edge
+                    </button>
+                    <button class="menu-item" onclick="applyEffect('prewitt')">
+                        <span class="item-icon">📊</span> Prewitt Edge
+                    </button>
+                    <button class="menu-item" onclick="applyEffect('robert')">
+                        <span class="item-icon">✖️</span> Robert Cross
+                    </button>
+                    <button class="menu-item" onclick="applyEffect('laplacian')">
+                        <span class="item-icon">📉</span> Laplacian Edge
+                    </button>
+                    <button class="menu-item" onclick="applyEffect('log')">
+                        <span class="item-icon">🍩</span> Laplacian of Gaussian
+                    </button>
+                    <div class="menu-divider"></div>
+                    <button class="menu-item" onclick="applyEffect('erode')">
+                        <span class="item-icon">🧪</span> Morphology Erode
+                    </button>
+                    <button class="menu-item" onclick="applyEffect('dilate')">
+                        <span class="item-icon">🔮</span> Morphology Dilate
+                    </button>
+                </div>
+            </div>
+
+            <!-- COLOR Menu -->
+            <div class="menu-group">
+                <button class="menu-btn" id="menu-color-btn">Color</button>
+                <div class="menu-dropdown" id="menu-color">
+                    <button class="menu-item" onclick="applyEffect('grayscale')">
+                        <span class="item-icon">🌑</span> To Grayscale
+                    </button>
+                    <button class="menu-item" onclick="applyEffect('split_r')">
+                        <span class="item-icon">🔴</span> Split Channel (Red)
+                    </button>
+                    <button class="menu-item" onclick="applyEffect('split_g')">
+                        <span class="item-icon">🟢</span> Split Channel (Green)
+                    </button>
+                    <button class="menu-item" onclick="applyEffect('split_b')">
+                        <span class="item-icon">🔵</span> Split Channel (Blue)
+                    </button>
+                    <div class="menu-divider"></div>
+                    <button class="menu-item" onclick="applyEffect('otsu')">
+                        <span class="item-icon">🔳</span> Otsu Segmentation
+                    </button>
+                    <button class="menu-item" onclick="applyEffect('kmeans')">
+                        <span class="item-icon">🎨</span> K-Means Clustering
+                    </button>
+                </div>
+            </div>
+
+            <!-- RESTORATION Menu -->
+            <div class="menu-group">
+                <button class="menu-btn" id="menu-resto-btn">Resto / Compress</button>
+                <div class="menu-dropdown" id="menu-resto">
+                    <button class="menu-item" onclick="applyEffect('salt_pepper')">
+                        <span class="item-icon">🧂</span> Add Salt &amp; Pepper Noise
+                    </button>
+                    <button class="menu-item" onclick="applyEffect('median')">
+                        <span class="item-icon">🧹</span> Median Filter
+                    </button>
+                    <div class="menu-divider"></div>
+                    <button class="menu-item" onclick="applyEffect('rle')">
+                        <span class="item-icon">📦</span> Simulasi Kompresi RLE
+                    </button>
+                </div>
+            </div>
+
+            <!-- ANALYZE Menu -->
+            <div class="menu-group">
+                <button class="menu-btn" id="menu-analyze-btn">Analyze</button>
+                <div class="menu-dropdown" id="menu-analyze">
+                    <button class="menu-item" onclick="showHistogram()">
+                        <span class="item-icon">📈</span> Show Histogram
+                    </button>
+                </div>
+            </div>
+
+            <!-- AI / ML Menu -->
+            <div class="menu-group">
+                <button class="menu-btn" id="menu-ml-btn">AI / ML</button>
+                <div class="menu-dropdown" id="menu-ml">
+                    <button class="menu-item" onclick="loadCNNModel()">
+                        <span class="item-icon">🧠</span> Load CNN Model
+                    </button>
+                    <button class="menu-item" onclick="predictImage()">
+                        <span class="item-icon">🎯</span> Predict Object
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ============================================================
+             MAIN BODY
+             ============================================================ -->
+        <div id="main-body">
+
+            <!-- SIDEBAR -->
+            <aside id="sidebar">
+                <div id="sidebar-scroll">
+
+                    <!-- Card: Tone Adjustments -->
+                    <div class="sidebar-card">
+                        <div class="card-title blue">
+                            <span class="title-dot"></span>
+                            Tone Adjustments
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <span class="slider-label">Brightness</span>
+                                <span class="slider-value" id="val-brightness">0</span>
+                            </div>
+                            <input type="range" id="slider-brightness" min="-255" max="255" value="0" step="1">
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <span class="slider-label">Contrast</span>
+                                <span class="slider-value" id="val-contrast">1.00</span>
+                            </div>
+                            <input type="range" id="slider-contrast" min="0" max="3" value="1" step="0.05">
+                        </div>
+                    </div>
+
+                    <!-- Card: Geometry & Layout -->
+                    <div class="sidebar-card">
+                        <div class="card-title purple">
+                            <span class="title-dot"></span>
+                            Geometry & Layout
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <span class="slider-label">Rotation Angle</span>
+                                <span class="slider-value" id="val-rotation">0°</span>
+                            </div>
+                            <input type="range" id="slider-rotation" min="0" max="360" value="0" step="1">
+                        </div>
+                    </div>
+
+                    <!-- Card: Filters & Compression -->
+                    <div class="sidebar-card">
+                        <div class="card-title orange">
+                            <span class="title-dot"></span>
+                            Filters & Compression
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <span class="slider-label">Gaussian Blur (Sigma)</span>
+                                <span class="slider-value" id="val-blur">0.0</span>
+                            </div>
+                            <input type="range" id="slider-blur" min="0" max="10" value="0" step="0.1">
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <span class="slider-label">JPEG Quality</span>
+                                <span class="slider-value" id="val-jpeg">100%</span>
+                            </div>
+                            <input type="range" id="slider-jpeg" min="1" max="100" value="100" step="1">
+                        </div>
+                    </div>
+
+                    <!-- Card: AI Output -->
+                    <div class="sidebar-card ai-card">
+                        <div class="card-title cyan">
+                            <span class="title-dot"></span>
+                            Neural Network AI
+                        </div>
+                        <div class="ai-status" id="ai-status">AI Predictor Status: Idling</div>
+                    </div>
+
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="sidebar-actions">
+                    <button class="btn btn-apply" onclick="applyChanges()">
+                        ✔ Lock & Apply Changes
+                    </button>
+                    <button class="btn btn-reset" onclick="resetCurrentSliders()">
+                        ✖ Reset Current Sliders
+                    </button>
+                </div>
+            </aside>
+
+            <!-- CANVAS AREA -->
+            <main id="canvas-area">
+                <div id="canvas-container">
+
+                    <!-- Original Image Frame -->
+                    <div class="preview-frame" id="frame-original">
+                        <span class="preview-badge badge-original">Original Image</span>
+                        <img id="original-image" class="preview-image hidden" alt="Original">
+                        <div class="preview-placeholder" id="original-placeholder">
+                            <span class="placeholder-icon">🖼️</span>
+                            <span class="placeholder-text">Belum Ada Gambar Dimuat</span>
+                            <span class="placeholder-sub">Gunakan File → Upload atau drag & drop</span>
+                        </div>
+                        <div class="image-info" id="image-dimensions">—</div>
+                    </div>
+
+                    <!-- Processed Image Frame -->
+                    <div class="preview-frame" id="frame-current">
+                        <span class="preview-badge badge-processed">Processed Output</span>
+                        <!-- Container for Cropper -->
+                        <div id="crop-container" style="position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; overflow: hidden;">
+                            <img id="current-image" class="preview-image hidden" alt="Processed">
+                        </div>
+                        <div class="preview-placeholder" id="current-placeholder">
+                            <span class="placeholder-icon">🎛️</span>
+                            <span class="placeholder-text">Efek Terkini Tampil Di Sini</span>
+                            <span class="placeholder-sub">Sesuaikan slider atau pilih efek dari menu</span>
+                        </div>
+                        <!-- Crop Action Bar (Hidden by default) -->
+                        <div id="crop-actions" class="hidden" style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); padding: 10px; border-radius: 8px; z-index: 100;">
+                            <button class="btn" style="background: #00e676; color: #000; padding: 5px 15px; margin-right: 10px; border-radius: 4px;" onclick="applyCrop()">✔ Terapkan Crop</button>
+                            <button class="btn" style="background: #ff5252; color: #fff; padding: 5px 15px; border-radius: 4px;" onclick="cancelCrop()">✖ Batal</button>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+
+        </div>
+
+        <!-- STATUS BAR -->
+        <footer id="status-bar">
+            <div class="status-left">
+                <span class="status-dot inactive" id="status-dot"></span>
+                <span id="status-text">Siap — Muat gambar untuk mulai</span>
+            </div>
+            <div class="status-right">
+                <span>Mini Photoshop Pro v1.0</span>
+                <span>•</span>
+                <span>Flask + OpenCV</span>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- ============================================================
+         DRAG & DROP OVERLAY
+         ============================================================ -->
+    <div id="drop-overlay">
+        <div class="drop-zone-box">
+            <span class="drop-icon">📥</span>
+            <div class="drop-text">Lepaskan gambar di sini</div>
+            <div class="drop-sub">Format: JPG, PNG, BMP</div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         LOADING OVERLAY
+         ============================================================ -->
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <div class="loading-text" id="loading-text">Memproses...</div>
+    </div>
+
+    <!-- ============================================================
+         TOAST CONTAINER
+         ============================================================ -->
+    <div id="toast-container"></div>
+
+    <!-- ============================================================
+         MODAL: Sample Image Picker
+         ============================================================ -->
+    <div class="modal-overlay" id="sample-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title">🖼️ Pilih Gambar Sampel</h3>
+                <button class="modal-close" onclick="closeSampleModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="sample-grid" id="sample-grid">
+                    <!-- Populated dynamically by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL: Histogram Analysis
+         ============================================================ -->
+    <div class="modal-overlay" id="histogram-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title">📈 Analisis Histogram (Before vs After)</h3>
+                <button class="modal-close" onclick="closeHistogramModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="histogram-grid">
+                    <div class="histogram-panel">
+                        <h4>Before (Original Image)</h4>
+                        <canvas id="chart-original"></canvas>
+                    </div>
+                    <div class="histogram-panel">
+                        <h4>After (Current Image)</h4>
+                        <canvas id="chart-current"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL: Save Image
+         ============================================================ -->
+    <div class="modal-overlay" id="save-modal">
+        <div class="modal-box" style="max-width: 480px;">
+            <div class="modal-header">
+                <h3 class="modal-title">💾 Simpan Gambar</h3>
+                <button class="modal-close" onclick="closeSaveModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="save-options">
+                    <div>
+                        <label class="slider-label" style="margin-bottom: 10px; display: block; font-weight: 600;">Pilih
+                            Format</label>
+                        <div class="save-format-group">
+                            <button class="format-btn selected" data-format="jpg"
+                                onclick="selectFormat('jpg')">JPG</button>
+                            <button class="format-btn" data-format="png" onclick="selectFormat('png')">PNG</button>
+                            <button class="format-btn" data-format="bmp" onclick="selectFormat('bmp')">BMP</button>
+                        </div>
+                    </div>
+
+                    <div id="save-quality-group">
+                        <div class="slider-header" style="margin-bottom: 8px;">
+                            <span class="slider-label">Kualitas JPEG</span>
+                            <span class="slider-value" id="save-quality-val">95%</span>
+                        </div>
+                        <input type="range" id="save-quality-slider" min="1" max="100" value="95" step="1"
+                            oninput="document.getElementById('save-quality-val').textContent = this.value + '%'">
+                    </div>
+
+                    <button class="btn btn-download" onclick="downloadImage()">
+                        📥 Download Gambar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL: Geometry Transform
+         ============================================================ -->
+    <div class="modal-overlay" id="geometry-modal">
+        <div class="modal-box" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="geometry-title">📐 Geometri</h3>
+                <button class="modal-close" onclick="closeGeometryModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="translate-inputs" class="hidden">
+                    <label style="color: #a0a0b8; font-size: 12px; margin-bottom: 5px; display: block;">Geser X (piksel):</label>
+                    <input type="number" id="input-tx" value="50" style="width: 100%; padding: 8px; margin-bottom: 15px; background: #2a2a3a; border: 1px solid #4a4a5a; color: #fff; border-radius: 4px;">
+                    <label style="color: #a0a0b8; font-size: 12px; margin-bottom: 5px; display: block;">Geser Y (piksel):</label>
+                    <input type="number" id="input-ty" value="50" style="width: 100%; padding: 8px; margin-bottom: 20px; background: #2a2a3a; border: 1px solid #4a4a5a; color: #fff; border-radius: 4px;">
+                </div>
+                <div id="resize-inputs" class="hidden">
+                    <label style="color: #a0a0b8; font-size: 12px; margin-bottom: 5px; display: block;">Width (piksel):</label>
+                    <input type="number" id="input-w" value="800" style="width: 100%; padding: 8px; margin-bottom: 15px; background: #2a2a3a; border: 1px solid #4a4a5a; color: #fff; border-radius: 4px;">
+                    <label style="color: #a0a0b8; font-size: 12px; margin-bottom: 5px; display: block;">Height (piksel):</label>
+                    <input type="number" id="input-h" value="600" style="width: 100%; padding: 8px; margin-bottom: 20px; background: #2a2a3a; border: 1px solid #4a4a5a; color: #fff; border-radius: 4px;">
+                </div>
+                <button class="btn" style="width: 100%; background: #448aff; color: #fff;" onclick="applyGeometry()">Terapkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden File Input -->
+    <input type="file" id="file-input" accept="image/*" style="display:none" onchange="handleFileSelect(event)">
+
+    <!-- App JavaScript -->
+    <script src="/static/js/app.js"></script>
+
+    <!-- Hidden image class utility -->
+    <style>
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</body>
+
+</html>
